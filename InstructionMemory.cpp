@@ -35,18 +35,36 @@ void InstructionMemory::loadFromFile(const std::string& filename) {
         i++;
     }
     maxIndex = i / 4;
+    
+#ifdef DEBUG
+    std::cerr << "[DEBUG] Loaded " << maxIndex << " instructions (" << maxIndex*4 << " bytes)" << std::endl;
+    for (int k = 0; k < 16 && k < (int)mem.size(); ++k) {
+        std::cerr << std::hex << "[DEBUG] mem[" << k << "]=" << (int)mem[k] << std::dec << std::endl;
+    }
+#endif
+
 }
 
 uint32_t InstructionMemory::fetch(uint32_t pc) const {
-    uint32_t address = pc * 4;
+    uint32_t address = pc * 4;                   // PC counts instructions → convert to bytes
     if (address + 3 >= MEM_SIZE) {
         return 0;
     }
-    uint32_t b0 = mem[address];
+    uint32_t b0 = mem[address + 0];
     uint32_t b1 = mem[address + 1];
     uint32_t b2 = mem[address + 2];
     uint32_t b3 = mem[address + 3];
-    return (b0) | (b1 << 8) | (b2 << 16) | (b3 << 24);
+    uint32_t inst = (b0) | (b1 << 8) | (b2 << 16) | (b3 << 24);
+
+#ifdef DEBUG
+    std::cerr << std::hex
+              << "[FETCH] PC=" << pc
+              << " byteAddr=" << address
+              << " bytes=" << (int)b0 << " " << (int)b1 << " " << (int)b2 << " " << (int)b3
+              << " inst=0x" << inst
+              << std::dec << "\n";
+#endif
+    return inst;
 }
 
 int InstructionMemory::getMaxIndex() const {
